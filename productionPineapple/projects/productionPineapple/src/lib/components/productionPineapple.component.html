@@ -1,0 +1,129 @@
+<div class="pp" fxLayout="row wrap" fxLayoutGap="16px grid">
+
+    <!-- status -->
+    <div fxFlex="100" fxFlex.gt-md="40">
+        <mat-card>
+            <mat-card-title>productionPineapple</mat-card-title>
+            <mat-card-subtitle>Local-only file drop · okamotodesigns</mat-card-subtitle>
+            <mat-card-content>
+                <p class="state" [class.live]="status.live">
+                    {{ status.live ? 'LIVE' : 'DOWN' }}
+                    <span *ngIf="status.live && status.status?.clients !== undefined"> · {{ status.status.clients }} connected</span>
+                </p>
+                <ng-container *ngIf="status.status?.cap">
+                    <mat-progress-bar mode="determinate" [value]="pct()"></mat-progress-bar>
+                    <p class="muted">
+                        {{ size(status.status.used) }} of {{ size(status.status.cap) }} ·
+                        {{ status.status.store === 'usb' ? 'USB stick' : 'internal eMMC (capped)' }} ·
+                        {{ status.status.files }} items
+                    </p>
+                </ng-container>
+                <p class="muted" *ngIf="status.live">Crew joins <b>{{ config.ssid }}</b> and the drop pops up on its own (or open <b>{{ status.drop_url }}</b>)</p>
+                <p class="muted" *ngIf="status.evil_portal">Evil Portal is running. That's fine: the drop lives on its own network.</p>
+                <p class="ok" *ngIf="message">{{ message }}</p>
+                <p class="err" *ngIf="error">{{ error }}</p>
+            </mat-card-content>
+            <mat-card-actions>
+                <button mat-flat-button color="accent" (click)="start()" [disabled]="busy" *ngIf="!status.live">Start drop</button>
+                <button mat-stroked-button (click)="stop()" [disabled]="busy" *ngIf="status.live">Stop drop</button>
+                <button mat-stroked-button (click)="openAdmin()" [disabled]="!status.live">Open drop admin</button>
+            </mat-card-actions>
+            <mat-progress-bar mode="indeterminate" *ngIf="busy"></mat-progress-bar>
+        </mat-card>
+
+        <mat-card class="danger">
+            <mat-card-title>Panic wipe</mat-card-title>
+            <mat-card-content>
+                <p class="muted">Deletes every drop, board post and shout.</p>
+                <mat-checkbox [(ngModel)]="wipeLibrary">Wipe the library too</mat-checkbox>
+                <br>
+                <mat-slide-toggle [(ngModel)]="config.shred" (change)="save()">
+                    Shred on every wipe, including the button
+                </mat-slide-toggle>
+                <p class="muted small">Shred overwrites files with random data before deleting them. Files still vanish instantly; the overwrite finishes in the background and resumes after a power cut. It beats undelete tools, but flash wear-levelling means it can't beat a forensics lab pulling the chip.</p>
+                <mat-slide-toggle [checked]="status.button_bound" (change)="toggleButton($event.checked)">
+                    Short press of the hardware button wipes the drop
+                </mat-slide-toggle>
+                <p class="muted small">Holding the button 6+ seconds still resets the root password to the Hak5 default. That's firmware behavior this module can't change.</p>
+            </mat-card-content>
+            <mat-card-actions>
+                <button mat-flat-button color="warn" (click)="wipe()" [disabled]="busy">
+                    {{ confirmWipe ? 'Tap again to confirm' : 'Wipe it' }}
+                </button>
+            </mat-card-actions>
+        </mat-card>
+    </div>
+
+    <!-- settings -->
+    <div fxFlex="100" fxFlex.gt-md="60">
+        <mat-card>
+            <mat-card-title>Settings</mat-card-title>
+            <mat-card-content fxLayout="column">
+                <mat-button-toggle-group [(ngModel)]="config.mode" class="mode">
+                    <mat-button-toggle value="private">Private (WPA2, for the crew)</mat-button-toggle>
+                    <mat-button-toggle value="public">Public (open to anyone)</mat-button-toggle>
+                </mat-button-toggle-group>
+
+                <mat-form-field>
+                    <mat-label>SSID</mat-label>
+                    <input matInput [(ngModel)]="config.ssid" maxlength="32">
+                </mat-form-field>
+                <mat-form-field *ngIf="config.mode === 'private'">
+                    <mat-label>Passphrase (8 to 63 characters)</mat-label>
+                    <input matInput [(ngModel)]="config.passphrase" [type]="showPass ? 'text' : 'password'" maxlength="63">
+                    <button mat-icon-button matSuffix (click)="showPass = !showPass" type="button">
+                        <mat-icon>{{ showPass ? 'visibility_off' : 'visibility' }}</mat-icon>
+                    </button>
+                </mat-form-field>
+                <mat-form-field>
+                    <mat-label>Page title</mat-label>
+                    <input matInput [(ngModel)]="config.title" maxlength="60">
+                </mat-form-field>
+                <mat-form-field *ngIf="config.board">
+                    <mat-label>Board welcome post (blank = built-in guide to every tab)</mat-label>
+                    <textarea matInput [(ngModel)]="config.welcome" rows="4" maxlength="4000"></textarea>
+                </mat-form-field>
+
+                <div fxLayout="row wrap" fxLayoutGap="12px">
+                    <mat-form-field fxFlex="30">
+                        <mat-label>Internal cap (MB)</mat-label>
+                        <input matInput type="number" min="64" max="1024" [(ngModel)]="config.internal_cap_mb">
+                    </mat-form-field>
+                    <mat-form-field fxFlex="30">
+                        <mat-label>Max file size (MB)</mat-label>
+                        <input matInput type="number" min="1" [(ngModel)]="config.max_file_mb">
+                    </mat-form-field>
+                    <mat-form-field fxFlex="30">
+                        <mat-label>Default expiry</mat-label>
+                        <mat-select [(ngModel)]="config.default_expiry">
+                            <mat-option *ngFor="let e of expiries" [value]="e.value">{{ e.label }}</mat-option>
+                        </mat-select>
+                    </mat-form-field>
+                </div>
+                <mat-form-field>
+                    <mat-label>Blocked file types (comma separated, e.g. exe,apk)</mat-label>
+                    <input matInput [(ngModel)]="config.blocked_ext">
+                </mat-form-field>
+
+                <mat-slide-toggle [(ngModel)]="config.uploads">Anyone can upload (off = library only)</mat-slide-toggle>
+                <mat-slide-toggle [(ngModel)]="config.board">Image board</mat-slide-toggle>
+                <mat-slide-toggle [(ngModel)]="config.shoutbox">Shoutbox</mat-slide-toggle>
+                <mat-slide-toggle [(ngModel)]="config.autostart">Bring the drop back after a reboot</mat-slide-toggle>
+                <mat-slide-toggle [(ngModel)]="config.drop_admin">Admin tab on the drop page (password login)</mat-slide-toggle>
+                <mat-form-field *ngIf="config.drop_admin">
+                    <mat-label>{{ config.admin_password_set ? 'New admin password (blank keeps the current one)' : 'Admin password (8+ characters, not set yet)' }}</mat-label>
+                    <input matInput [(ngModel)]="config.admin_password" type="password" autocomplete="new-password" maxlength="128">
+                </mat-form-field>
+                <mat-form-field *ngIf="config.drop_admin">
+                    <mat-label>Wrong-password clip (library path, e.g. clips/roll.mp4; blank = built-in gag)</mat-label>
+                    <input matInput [(ngModel)]="config.lockout_clip" maxlength="200">
+                </mat-form-field>
+                <mat-slide-toggle *ngIf="config.drop_admin" [(ngModel)]="config.drop_admin_public">Allow drop admin in Public mode too (riskier: a session can be hijacked on open Wi-Fi)</mat-slide-toggle>
+                <p class="muted small">The USB stick takes over automatically when one is mounted. Until then the drop uses the internal eMMC, up to the cap.</p>
+            </mat-card-content>
+            <mat-card-actions>
+                <button mat-flat-button color="accent" (click)="save()" [disabled]="busy">Save{{ status.live ? ' and apply' : '' }}</button>
+            </mat-card-actions>
+        </mat-card>
+    </div>
+</div>

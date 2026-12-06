@@ -1,0 +1,9 @@
+{
+    "name": "productionPineapple",
+    "title": "productionPineapple",
+    "author": "okamotodesigns",
+    "description": "Local-only PirateBox-style file drop: crew file depot, PIN drops, self-destructing files, board, shoutbox and library.",
+    "version": "1.6.0",
+    "firmware_required": "2.0.0",
+    "devices": ["wifipineapplemk7"]
+}
