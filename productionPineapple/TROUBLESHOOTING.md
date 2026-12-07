@@ -42,7 +42,8 @@ logread | grep -iE 'productionpineapple|waihona' | tail -30
 - Check that `ip addr show br-waihona` shows `10.66.0.1/24`. If it's missing, `ubus call network reload`.
 - Check that `iptables -t nat -L waihona_pre -n` has the DNAT rules for :53 and :80. If not, run `sh .../fw.sh up`.
 - The phone may be using private DNS (Android "Private DNS", iCloud Private Relay). Tell people to open `http://10.66.0.1`.
-- **Chrome asks for "local network" access** (a "connect to devices on your local network / nearby devices" prompt). Until it's allowed, drop.lan won't load in Chrome. Tap Allow, or use Firefox or Samsung Internet.
+- **Chrome asks for "local network" access** (a "connect to devices on your local network / nearby devices" prompt). Until it's allowed, drop.lan won't load in Chrome. Tap Allow (once per phone), or use Firefox or Samsung Internet. Confirmed on Android 17: it's an Android permission Chrome asks for, so nothing on the Pineapple can skip it.
+- **No "Sign in to network" and no pop-up (fixed in v1.6.2).** Newer Android skips its plain-HTTP connectivity probe when the probe name resolves to a private address, so it files the network as "no internet" instead of a sign-in network. The drop now answers the OS check names (`PROBE_NAMES` in `server.py`: connectivitycheck.gstatic.com, captive.apple.com, msftconnecttest and friends) with `192.0.2.1` (TEST-NET-1, never a real host). The probe goes out, `fw.sh` DNATs it to the drop, and it gets the 302. Some phones open the pop-up by themselves; others show "Sign in" under the network or in the notification shade, and tapping it opens the drop.
 - Apps hammer the drop on HTTPS (port 443). That's expected, and the drop answers with an instant TCP reset so they give up fast.
 - **On iOS in Public mode, downloads fail in the pop-up sheet.** Apple's captive-portal mini-browser can't save files. The page shows a hint; open `http://drop.lan` in Safari instead.
 

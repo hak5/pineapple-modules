@@ -23,7 +23,7 @@ Its main job is a show-day file depot: at a venue with no internet, power up the
 - **Public / Private switch:**
   - Public: an open SSID.
   - Private: a WPA2 SSID.
-  - In both modes every DNS name resolves to the drop, so phones pop up the drop page the moment they join (a captive portal).
+  - In both modes every DNS name resolves to the drop, so phones pop up the drop page the moment they join (a captive portal). The OS connectivity-check names get `192.0.2.1` instead, because newer Android won't probe a check name that resolves to a private address; port 80 to any address is DNAT'd to the drop, so the probe still lands here.
   - The Share tab shows two QR codes: one joins the Wi-Fi (passphrase included), the other opens `http://drop.lan` for phones that only show a "sign in to network" notification.
 
 ## How it's wired

@@ -46,6 +46,19 @@ ADMIN_IP = '172.16.42.1'
 ADMIN_PORT = 8088
 DNS_PORT = 5353
 DROP_HOSTS = ('drop.lan', 'productionpineapple.lan', DROP_IP, f'{DROP_IP}:{DROP_PORT}')
+# OS connectivity-check names get a public-looking address (TEST-NET-1, never a
+# real host): newer Android skips its HTTP probe when the probe name resolves to
+# a private IP, so no captive pop-up. fw.sh DNATs every port-80 request to the
+# drop whatever the destination, so the probe still lands here and gets the 302.
+PROBE_IP = '192.0.2.1'
+PROBE_NAMES = frozenset((
+    'connectivitycheck.gstatic.com', 'connectivitycheck.android.com',
+    'clients1.google.com', 'clients3.google.com', 'www.google.com',
+    'play.googleapis.com', 'www.gstatic.com',
+    'captive.apple.com', 'www.apple.com', 'www.appleiphonecell.com',
+    'www.msftconnecttest.com', 'www.msftncsi.com', 'detectportal.firefox.com',
+    'nmcheck.gnome.org', 'connectivity-check.ubuntu.com',
+))
 WIFI_IF = 'waihona0'
 
 OVERLAY_RESERVE = 400 * 1024 * 1024   # never let the drop eat the last 400 MB of the eMMC
@@ -1059,6 +1072,7 @@ def dns_server():
         except OSError:
             time.sleep(3)
     ip_bytes = socket.inet_aton(DROP_IP)
+    probe_bytes = socket.inet_aton(PROBE_IP)
     while True:
         try:
             data, addr = sock.recvfrom(512)
@@ -1078,10 +1092,11 @@ def dns_server():
             qtype, _ = struct.unpack('>HH', data[i + 1:qend])
             name = '.'.join(labels)
             question = data[12:qend]
-            # every name resolves to the drop in both modes: that's what makes
-            # phones show the captive pop-up (there is no upstream anyway)
+            # every name resolves to the drop in both modes (there is no upstream
+            # anyway); OS probe names get PROBE_IP so phones show the pop-up
             if qtype == 1:
-                rcode, answers = 0, b'\xc0\x0c' + struct.pack('>HHIH', 1, 1, 30, 4) + ip_bytes
+                addr_bytes = probe_bytes if name in PROBE_NAMES else ip_bytes
+                rcode, answers = 0, b'\xc0\x0c' + struct.pack('>HHIH', 1, 1, 30, 4) + addr_bytes
             else:
                 rcode, answers = 0, b''                      # NOERROR, no AAAA etc.
             header = struct.pack('>HHHHHH', qid, 0x8180 | rcode, 1, 1 if answers else 0, 0, 0)
