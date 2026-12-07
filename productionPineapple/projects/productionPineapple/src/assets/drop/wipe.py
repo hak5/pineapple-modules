@@ -44,7 +44,7 @@ def storage_roots():
         with open('/proc/mounts') as f:
             for line in f:
                 dev, mnt = line.split()[:2]
-                if dev.startswith('/dev/sd') and mnt.startswith('/mnt/'):
+                if dev.startswith('/dev/sd') and (mnt == '/usb' or mnt.startswith('/mnt/')):
                     roots.append(os.path.join(mnt, 'productionPineapple'))
     except OSError:
         pass

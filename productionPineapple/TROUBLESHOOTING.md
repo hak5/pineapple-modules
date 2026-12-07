@@ -63,7 +63,7 @@ Something reloaded fw3, which wipes Evil Portal's raw rules. productionPineapple
 
 - **On internal storage**, the cap is `min(internal_cap_mb, used + overlay free − 400 MB)`. Check with `df -h /overlay`.
 - **On USB**, the drop keeps 64 MB free on the stick.
-- **The USB stick isn't detected:** `cat /proc/mounts | grep /dev/sd`. Block-mount auto-mounts sticks under `/mnt/sdX1`. The installed drivers are vfat (FAT32), ntfs and ext4. **exFAT is not installed.** FAT32 caps each file at 4 GB, so for big media files format the stick ext4.
+- **The USB stick isn't detected:** `cat /proc/mounts | grep /dev/sd`. The Mark VII's hotplug script (`/etc/hotplug.d/block/20-usb`) mounts any stick at `/usb`; the drop also accepts `/mnt/*`. The installed drivers are vfat (FAT32), ntfs and ext4. **exFAT is not installed.** FAT32 caps each file at 4 GB, so for big media files format the stick ext4 on the Pineapple: `umount /usb; mkfs.ext4 -F -L waihona -m 0 /dev/sda1; mount /dev/sda1 /usb` (erases the stick; the "NTFS signature is missing" line during mount is harmless). An ext4 stick can't be read on Windows or macOS.
 
 ## Panic button
 

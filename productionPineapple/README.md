@@ -50,10 +50,10 @@ Its main job is a show-day file depot: at a venue with no internet, power up the
 **Admin page:** `http://172.16.42.1:8088/?token=…` on the management LAN. The panel's "Open drop admin" button carries the token, which gets swapped for an HttpOnly cookie.
 
 **Storage:**
-- If a USB stick is mounted (`/dev/sd*` on `/mnt/*`), new uploads go to `<mount>/productionPineapple/`.
+- If a USB stick is mounted (`/dev/sd*` on `/usb`, where the Mark VII's hotplug puts it, or on `/mnt/*`), new uploads go to `<mount>/productionPineapple/`. Panic wipe and shred cover the stick too.
 - Otherwise they go to `/root/.productionPineapple/drop` on the eMMC. The cap there is `internal_cap_mb` (default 1024), and the drop always leaves 400 MB of the overlay free.
 - Files on both stores are listed together.
-- Library tip: on your laptop, put files in `productionPineapple/library/` on the USB stick and they show up on the shelf.
+- Library tip: put files in `productionPineapple/library/` on the USB stick and they show up on the shelf. That works from a laptop only if the stick is FAT32 or NTFS; Windows and macOS can't read an ext4 stick, so load an ext4 library through the admin page (it takes whole folders).
 
 **State:** `/root/.productionPineapple/` holds `config.json` (mode 600, includes the admin token and Wi-Fi passphrase), `live` (desired state), `shout.json` and `board.json`. Runtime status is in `/tmp/productionPineapple.status.json`.
 

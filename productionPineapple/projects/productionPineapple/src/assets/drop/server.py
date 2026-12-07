@@ -119,13 +119,18 @@ CFG = {}
 
 # ---------------------------------------------------------------- storage
 
+def is_usb_mnt(mnt):
+    """Hak5's Mark VII hotplug mounts sticks at /usb; stock OpenWrt block-mount uses /mnt/*."""
+    return mnt == '/usb' or mnt.startswith('/mnt/')
+
+
 def usb_mount():
-    """First writable /mnt/* mount backed by a /dev/sd* block device."""
+    """First writable USB mount: a /dev/sd* device on /usb (Hak5 hotplug) or /mnt/*."""
     try:
         with open('/proc/mounts') as f:
             for line in f:
                 dev, mnt = line.split()[:2]
-                if dev.startswith('/dev/sd') and mnt.startswith('/mnt/') and os.access(mnt, os.W_OK):
+                if dev.startswith('/dev/sd') and is_usb_mnt(mnt) and os.access(mnt, os.W_OK):
                     return mnt
     except OSError:
         pass
