@@ -1,0 +1,47 @@
+{
+    "$schema": "./node_modules/@angular/cli/lib/config/schema.json",
+    "version": 1,
+    "newProjectRoot": "projects",
+    "projects": {
+        "productionPineapple": {
+            "projectType": "library",
+            "root": "projects/productionPineapple",
+            "sourceRoot": "projects/productionPineapple/src",
+            "prefix": "lib",
+            "architect": {
+                "build": {
+                    "builder": "@angular-devkit/build-ng-packagr:build",
+                    "options": {
+                        "tsConfig": "projects/productionPineapple/tsconfig.lib.json",
+                        "project": "projects/productionPineapple/ng-package.json"
+                    },
+                    "configurations": {
+                        "production": {
+                            "tsConfig": "projects/productionPineapple/tsconfig.lib.prod.json"
+                        }
+                    }
+                },
+                "test": {
+                    "builder": "@angular-devkit/build-angular:karma",
+                    "options": {
+                        "main": "projects/productionPineapple/src/test.ts",
+                        "tsConfig": "projects/productionPineapple/tsconfig.spec.json",
+                        "karmaConfig": "projects/productionPineapple/karma.conf.js"
+                    }
+                },
+                "lint": {
+                    "builder": "@angular-devkit/build-angular:tslint",
+                    "options": {
+                        "tsConfig": [
+                            "projects/productionPineapple/tsconfig.lib.json",
+                            "projects/productionPineapple/tsconfig.spec.json"
+                        ],
+                        "exclude": [
+                            "**/node_modules/**"
+                        ]
+                    }
+                }
+            }
+        }},
+    "defaultProject": "productionPineapple"
+}

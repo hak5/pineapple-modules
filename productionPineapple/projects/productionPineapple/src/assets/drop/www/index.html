@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>productionPineapple</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header>
+  <h1 id="title">productionPineapple</h1>
+  <div id="meter"><div id="meter-fill"></div></div>
+  <p id="meter-text" class="muted"></p>
+  <p id="captive-hint" class="hint" hidden>Downloads may not work in this pop-up window. Open <b>http://drop.lan</b> in your browser instead.</p>
+</header>
+
+<nav id="tabs">
+  <button data-tab="files" class="active">Drop</button>
+  <button data-tab="library">Library</button>
+  <button data-tab="pickup">Pick up</button>
+  <button data-tab="board" data-feature="board">Board</button>
+  <button data-tab="shout" data-feature="shoutbox">Shout</button>
+  <button data-tab="share">Share</button>
+  <button data-tab="admin" data-adminable hidden>Admin</button>
+</nav>
+
+<main>
+  <section id="files" class="tab active">
+    <form id="upload" class="card" data-feature="uploads">
+      <label class="drop-zone" id="drop-zone">
+        <input type="file" id="file-input" multiple>
+        <span>Tap to choose files, or drag them here</span>
+      </label>
+      <div class="popup-only popup-note">
+        <p>Uploads don't work in this sign-in window. To send files, open the drop in Chrome or Firefox:</p>
+        <p class="popup-url" id="popup-url"></p>
+        <button type="button" id="copy-url">Copy link</button>
+        <p class="muted">Turn mobile data off first. This Wi-Fi has no internet, so Android sends the browser over mobile data, and it shows an old copy of this page or can't connect.</p>
+      </div>
+      <div class="row">
+        <label>Expires
+          <select id="expiry"></select>
+        </label>
+        <label class="check"><input type="checkbox" id="burn"> Delete after first download</label>
+        <label class="check"><input type="checkbox" id="pin"> Hide it behind a 6-digit code</label>
+      </div>
+      <div id="progress"></div>
+    </form>
+    <div id="pin-result" class="card pin-card" hidden></div>
+    <ul id="file-list" class="list"></ul>
+    <p id="files-empty" class="muted center" hidden>Nothing in the drop yet.</p>
+  </section>
+
+  <section id="library" class="tab">
+    <ul id="library-list" class="list"></ul>
+    <p id="library-empty" class="muted center" hidden>The library shelf is empty.</p>
+  </section>
+
+  <section id="pickup" class="tab">
+    <form id="pickup-form" class="card center">
+      <p>Got a code? Enter it to collect your drop.</p>
+      <input id="pickup-code" inputmode="numeric" pattern="\d{6}" maxlength="6" placeholder="000000" autocomplete="off">
+      <button type="submit">Collect</button>
+      <p id="pickup-msg" class="muted"></p>
+    </form>
+  </section>
+
+  <section id="board" class="tab">
+    <form id="board-form" class="card">
+      <input id="board-name" maxlength="24" placeholder="Name (optional)">
+      <input id="board-subject" maxlength="120" placeholder="Subject">
+      <textarea id="board-text" maxlength="4000" rows="3" placeholder="Start a thread"></textarea>
+      <div class="row">
+        <span class="popup-only muted">Pictures need Chrome or Firefox.</span>
+        <label class="check" id="board-image-label"><input type="file" id="board-image" accept="image/png,image/jpeg,image/gif,image/webp"></label>
+        <button type="submit">Post</button>
+      </div>
+    </form>
+    <div id="threads"></div>
+  </section>
+
+  <section id="shout" class="tab">
+    <div id="shouts" class="card shouts"></div>
+    <form id="shout-form" class="row">
+      <input id="shout-name" maxlength="24" placeholder="Name" class="narrow">
+      <input id="shout-msg" maxlength="500" placeholder="Say something" autocomplete="off">
+      <button type="submit">Send</button>
+    </form>
+  </section>
+
+  <section id="share" class="tab">
+    <div class="card center">
+      <h2>Share the drop</h2>
+      <p class="muted">Hold this up for the next person. Left joins the Wi-Fi, right opens the drop.</p>
+      <div class="qr-pair">
+        <div><div id="qr"></div><p id="qr-text" class="muted"></p></div>
+        <div><div id="qr2"></div><p id="qr2-text" class="muted"></p></div>
+      </div>
+      <button id="print-qr" type="button">Print</button>
+    </div>
+  </section>
+
+  <section id="admin" class="tab">
+    <form id="login" class="card" data-login hidden>
+      <h2>Admin login</h2>
+      <p class="muted">The password never crosses the air: your phone proves it knows it without sending it.</p>
+      <input type="password" id="login-pass" autocomplete="current-password" placeholder="Admin password" required>
+      <button type="submit">Log in</button>
+      <p id="login-msg" class="muted"></p>
+    </form>
+    <div data-admin hidden>
+    <div class="card">
+      <h2>Stock the library</h2>
+      <p class="muted">Pick files (or a whole folder) to put on the read-only shelf.</p>
+      <input type="file" id="lib-files" multiple>
+      <input type="file" id="lib-folder" webkitdirectory multiple>
+      <div id="lib-progress"></div>
+    </div>
+    <div class="card danger">
+      <h2>Panic wipe</h2>
+      <p class="muted">Deletes every drop, board post and shout.</p>
+      <label class="check"><input type="checkbox" id="wipe-library"> Wipe the library too</label>
+      <label class="check"><input type="checkbox" id="wipe-shred"> Shred: overwrite with random data first (beats undelete tools, not a forensics lab)</label>
+      <button id="wipe" type="button" class="danger-btn">Wipe it</button>
+    </div>
+    <button id="logout" type="button" class="ghost" data-session hidden>Log out</button>
+    </div>
+  </section>
+</main>
+
+<template id="file-row">
+  <li>
+    <a class="name"></a>
+    <span class="meta muted"></span>
+    <span class="actions"></span>
+  </li>
+</template>
+
+<script src="/vendor/qrcode.js"></script>
+<script src="/sha256.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>
