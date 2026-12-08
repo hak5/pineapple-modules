@@ -32,6 +32,12 @@
         <input type="file" id="file-input" multiple>
         <span>Tap to choose files, or drag them here</span>
       </label>
+      <div class="popup-only popup-note">
+        <p>Uploads don't work in this sign-in window. To send files, open the drop in Chrome or Firefox:</p>
+        <p class="popup-url" id="popup-url"></p>
+        <button type="button" id="copy-url">Copy link</button>
+        <p class="muted">Turn mobile data off first. This Wi-Fi has no internet, so Android sends the browser over mobile data, and it shows an old copy of this page or can't connect.</p>
+      </div>
       <div class="row">
         <label>Expires
           <select id="expiry"></select>
@@ -66,7 +72,8 @@
       <input id="board-subject" maxlength="120" placeholder="Subject">
       <textarea id="board-text" maxlength="4000" rows="3" placeholder="Start a thread"></textarea>
       <div class="row">
-        <label class="check"><input type="file" id="board-image" accept="image/png,image/jpeg,image/gif,image/webp"></label>
+        <span class="popup-only muted">Pictures need Chrome or Firefox.</span>
+        <label class="check" id="board-image-label"><input type="file" id="board-image" accept="image/png,image/jpeg,image/gif,image/webp"></label>
         <button type="submit">Post</button>
       </div>
     </form>

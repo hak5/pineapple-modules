@@ -201,6 +201,31 @@
   zone.addEventListener('drop', (e) => uploadFiles([...e.dataTransfer.files]));
   $('#upload').addEventListener('submit', (e) => e.preventDefault());
 
+  // Android's "Sign in to network" pop-up is a bare WebView ("; wv)" in its user agent) with no file
+  // chooser, so the upload box does nothing there. Show a copyable link to open in a real browser instead.
+  if (/Android[^)]*; wv\)/.test(navigator.userAgent)) {
+    document.body.classList.add('in-popup');
+    const url = location.origin + '/';
+    $('#popup-url').textContent = url;
+    $('#copy-url').addEventListener('click', () => {
+      const btn = $('#copy-url');
+      const done = (ok) => { btn.textContent = ok ? 'Copied' : 'Press and hold the link to copy it'; };
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(url).then(() => done(true), () => done(false));
+        return;
+      }
+      const ta = el('textarea', { value: url, readOnly: true });
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.append(ta);
+      ta.select();
+      let ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+      ta.remove();
+      done(ok);
+    });
+  }
+
   // ---------------------------------------------------------- library
 
   async function loadLibrary() {

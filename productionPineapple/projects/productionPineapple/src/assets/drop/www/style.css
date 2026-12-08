@@ -46,6 +46,12 @@ button.ghost { background: none; color: var(--muted); border: 1px solid var(--li
 .drop-zone { display: block; border: 2px dashed var(--line); border-radius: var(--radius); padding: 26px 12px; text-align: center; cursor: pointer; color: var(--muted); }
 .drop-zone.over { border-color: var(--accent); color: var(--text); }
 .drop-zone input { display: none; }
+/* Android's "Sign in to network" pop-up can't open a file chooser: point people to a real browser. */
+.popup-only { display: none; }
+.in-popup .popup-only { display: block; }
+.in-popup .drop-zone, .in-popup #board-image-label { display: none; }
+.popup-note p { margin: 0 0 8px; }
+.popup-url { font-family: ui-monospace, monospace; font-size: 18px; color: var(--text); -webkit-user-select: all; user-select: all; }
 
 .list { list-style: none; margin: 10px 0; padding: 0; }
 .list li { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; padding: 11px 12px; border-bottom: 1px solid var(--line); }
